@@ -20,6 +20,14 @@ const {
 } = require("../services/geminiCaptionService");
 
 const app = express();
+app.get("/api/instagram/debug", (req, res) => {
+  return res.json({
+    success: true,
+    file: "api/index.js",
+    captionRouteRegistered: true,
+    version: "76eec7e"
+  });
+});
 
 app.use(cors());
 app.use(express.json());
@@ -969,21 +977,6 @@ async function notifyAllAdmins({ title, body, orderId, orderType }) {
     });
   }
 }
-// =====================================================
-// ADMIN: GOOGLE SHEETS CONNECTION TEST
-// =====================================================
-
-app.get(
-  "/api/instagram/sheets/test",
-  authenticate,
-  async (req, res) => {
-    try {
-      if (!(await isAdmin(req.user.uid))) {
-        return res.status(403).json({
-          success: false,
-          message: "Admin access required.",
-        });
-      }
 
 // =====================================================
 // ADMIN: GENERATE AI INSTAGRAM CAPTION
@@ -1041,46 +1034,6 @@ app.post(
     }
   }
 );
-
-
-      const products = await getProductsFromSheet();
-
-      return res.json({
-        success: true,
-        message: "Google Sheets connected successfully.",
-        productsCount: products.length,
-        products: products.map((product) => ({
-          productId: product.Product_ID || "",
-          productName: product.Product_Name || "",
-          status: product.Status || "",
-        })),
-      });
-    } catch (error) {
-      console.error("Google Sheets test error:", error.message);
-
-      return res.status(500).json({
-        success: false,
-        message: "Google Sheets connection failed.",
-      });
-    }
-  }
-);
-
-async function notifyAllAdmins({ title, body, orderId, orderType }) {
-  const admins = await db.collection("users")
-    .where("role", "==", "admin")
-    .get();
-
-  for (const admin of admins.docs) {
-    await sendPushNotification({
-      userId: admin.id,
-      title,
-      body,
-      orderId,
-      orderType,
-    });
-  }
-}
 
 
 // =====================================================
